@@ -6,6 +6,7 @@ import {
   ExternalLink,
   FileText,
   FolderOpen,
+  Globe,
   LogOut,
   Mail,
   Package,
@@ -39,7 +40,15 @@ import type {
   VisitStat,
 } from '../types/catalog';
 
-type AdminTab = 'productos' | 'categorias' | 'blog' | 'ofertas' | 'analitica' | 'comunidad';
+type AdminTab = 'productos' | 'categorias' | 'blog' | 'ofertas' | 'analitica' | 'comunidad' | 'seo';
+
+interface SeoStatusInfo {
+  baseUrl: string;
+  gaConfigured: boolean;
+  searchConsoleConfigured: boolean;
+  sitemapUrl: string;
+  robotsUrl: string;
+}
 
 function createEmptyProduct(): Product {
   const now = new Date().toISOString();
@@ -127,6 +136,7 @@ export function AdminPanelPage() {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [visits, setVisits] = useState<VisitStat[]>([]);
   const [loadingRecords, setLoadingRecords] = useState(false);
+  const [seoStatus, setSeoStatus] = useState<SeoStatusInfo | null>(null);
 
   useEffect(() => {
     updateSEO({
@@ -153,6 +163,12 @@ export function AdminPanelPage() {
   useEffect(() => {
     if (isAdmin) {
       loadAdminRecords();
+      fetch('/api/seo-status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data) setSeoStatus(data as SeoStatusInfo);
+        })
+        .catch(() => {});
     }
   }, [isAdmin, loadAdminRecords]);
 
@@ -489,6 +505,7 @@ export function AdminPanelPage() {
           { id: 'ofertas', label: 'Ofertas', icon: Tag },
           { id: 'analitica', label: 'Estadísticas', icon: BarChart3 },
           { id: 'comunidad', label: 'Suscriptores y mensajes', icon: Mail },
+          { id: 'seo', label: 'Google y SEO', icon: Globe },
         ].map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -1464,6 +1481,90 @@ export function AdminPanelPage() {
             ) : (
               <p className="text-xs text-[#383A34]/75">No hay mensajes recibidos todavía.</p>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 7: GOOGLE Y SEO */}
+      {tab === 'seo' && (
+        <div className="space-y-6">
+          <div className="bg-white border border-[#DED1BF] rounded-2xl p-6 space-y-4">
+            <h2 className="font-serif text-xl font-semibold text-[#383A34]">
+              Estado de indexación y métricas en Google
+            </h2>
+            <p className="text-sm text-[#383A34]/80 leading-relaxed">
+              El servidor ya inyecta automáticamente título, descripción, etiqueta canonical y marcado Schema.org en cada ruta, además de generar el mapa del sitio dinámico para Googlebot.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+              <div className="p-4 rounded-xl bg-[#F5F0E8]/70 border border-[#DED1BF]">
+                <p className="text-xs text-[#9A8066] mb-1">Sitemap XML</p>
+                <p className="text-sm font-semibold text-[#383A34] mb-2">Activo y dinámico</p>
+                <a
+                  href="/sitemap.xml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-[#687565] underline inline-flex items-center gap-1"
+                >
+                  <span>Abrir /sitemap.xml</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#F5F0E8]/70 border border-[#DED1BF]">
+                <p className="text-xs text-[#9A8066] mb-1">Robots.txt</p>
+                <p className="text-sm font-semibold text-[#383A34] mb-2">Configurado (index, follow)</p>
+                <a
+                  href="/robots.txt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-[#687565] underline inline-flex items-center gap-1"
+                >
+                  <span>Abrir /robots.txt</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#F5F0E8]/70 border border-[#DED1BF]">
+                <p className="text-xs text-[#9A8066] mb-1">Google Search Console</p>
+                <p className="text-sm font-semibold text-[#383A34]">
+                  {seoStatus?.searchConsoleConfigured ? 'Verificación cargada' : 'Pendiente de código'}
+                </p>
+                <p className="text-[11px] text-[#383A34]/75 mt-1">
+                  Variable: <span className="font-mono">GOOGLE_SITE_VERIFICATION</span>
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#F5F0E8]/70 border border-[#DED1BF]">
+                <p className="text-xs text-[#9A8066] mb-1">Google Analytics 4 (GA4)</p>
+                <p className="text-sm font-semibold text-[#383A34]">
+                  {seoStatus?.gaConfigured ? 'Activo (G-...)' : 'Pendiente de ID'}
+                </p>
+                <p className="text-[11px] text-[#383A34]/75 mt-1">
+                  Variable: <span className="font-mono">GA_MEASUREMENT_ID</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border border-[#DED1BF] rounded-2xl p-6 space-y-4">
+            <h3 className="font-serif text-lg font-semibold text-[#383A34]">
+              Pasos para aparecer en Google y ver todas tus métricas
+            </h3>
+            <ol className="list-decimal pl-5 space-y-3 text-sm text-[#383A34]/85 leading-relaxed">
+              <li>
+                <strong>Crea tu propiedad en Google Analytics 4:</strong> entra a <span className="font-mono text-xs">analytics.google.com</span>, crea un flujo web para <span className="font-mono text-xs">https://casa-en-orden.ai.studio</span> y copia tu ID de medición (<span className="font-mono text-xs">G-XXXXXXXXXX</span>).
+              </li>
+              <li>
+                <strong>Verifica el sitio en Google Search Console:</strong> entra a <span className="font-mono text-xs">search.google.com/search-console</span>, agrega el prefijo <span className="font-mono text-xs">https://casa-en-orden.ai.studio/</span>, elige el método <em>Etiqueta HTML</em> y copia únicamente el código dentro de <span className="font-mono text-xs">content="..."</span>.
+              </li>
+              <li>
+                <strong>Agrega las variables en Cloud Run (o en Secretos de AI Studio antes de redeploy):</strong> define <span className="font-mono text-xs">SITE_URL=https://casa-en-orden.ai.studio</span>, <span className="font-mono text-xs">GA_MEASUREMENT_ID</span> y <span className="font-mono text-xs">GOOGLE_SITE_VERIFICATION</span> y vuelve a publicar la revisión.
+              </li>
+              <li>
+                <strong>Envía tu Sitemap:</strong> en Search Console, ve a <em>Sitemaps</em> y envía <span className="font-mono text-xs">https://casa-en-orden.ai.studio/sitemap.xml</span> para que Google comience a indexar categorías, artículos y productos.
+              </li>
+            </ol>
           </div>
         </div>
       )}

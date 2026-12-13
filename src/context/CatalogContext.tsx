@@ -134,6 +134,19 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     if (twTitle) twTitle.setAttribute('content', seo.title);
     const twDesc = document.querySelector('meta[name="twitter:description"]');
     if (twDesc) twDesc.setAttribute('content', seo.description);
+
+    const canonicalHref = `${window.location.origin}${window.location.pathname || '/'}`;
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) canonicalEl.setAttribute('href', canonicalHref);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', canonicalHref);
+    const robotsEl = document.querySelector('meta[name="robots"]');
+    if (robotsEl) {
+      robotsEl.setAttribute(
+        'content',
+        window.location.pathname.startsWith('/admin') ? 'noindex, nofollow' : 'index, follow'
+      );
+    }
   }, []);
 
   const refreshCatalog = useCallback(async () => {
@@ -197,6 +210,13 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
         recordVisitStat(currentPath).catch(() => {
           // Non-blocking anonymous visit telemetry
         });
+        const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+        if (typeof w.gtag === 'function') {
+          w.gtag('event', 'page_view', {
+            page_path: currentPath,
+            page_title: document.title,
+          });
+        }
       }
     }, 600);
     return () => window.clearTimeout(timer);
@@ -233,6 +253,16 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
         }
         return next;
       });
+
+      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+      if (typeof w.gtag === 'function') {
+        w.gtag('event', 'affiliate_click', {
+          product_id: product.id,
+          product_name: product.name,
+          store: product.store,
+          source_page: sourcePage,
+        });
+      }
 
       if (firestoreProductIds.has(product.id)) {
         try {
