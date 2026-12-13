@@ -1,0 +1,6 @@
+{
+  "name": "CASA EN ORDEN",
+  "description": "Plataforma editorial de recomendaciones de productos para el hogar, organización, cocina y decoración en Colombia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

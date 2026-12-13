@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Home product recommendation entry for affiliate discovery in Colombia.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "shortDescription": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "categorySlug": {
+          "type": "string",
+          "enum": ["organizacion", "cocina", "decoracion", "dormitorio", "bano", "limpieza", "iluminacion"]
+        },
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "gallery": { "type": "array", "description": "Up to 6 image URLs or illustration keys" },
+        "price": { "type": "number", "description": "Optional verified COP price, null if unverified" },
+        "previousPrice": { "type": "number", "description": "Optional previous COP price, null if none" },
+        "currency": { "type": "string", "enum": ["COP"] },
+        "store": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "affiliateUrl": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["published", "draft", "demo"] },
+        "isDemo": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isOffer": { "type": "boolean" },
+        "offerValidUntil": { "type": "string", "maxLength": 60 },
+        "recommendationTag": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "benefits": { "type": "array", "description": "Up to 8 concise product benefits" },
+        "features": { "type": "array", "description": "Up to 10 product characteristics" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "name", "slug", "shortDescription", "description",
+        "categorySlug", "categoryName", "image", "gallery",
+        "currency", "store", "affiliateUrl", "status", "isDemo",
+        "isFeatured", "isOffer", "recommendationTag", "benefits", "features",
+        "publishedAt", "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Home space or organization category with SEO metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "seoTitle": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "seoDescription": { "type": "string", "minLength": 10, "maxLength": 240 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "description", "seoTitle", "seoDescription", "image", "order", "updatedAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Editorial blog article optimized for organic home organization search.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 360 },
+        "sections": { "type": "array", "description": "Structured editorial sections with heading and paragraphs" },
+        "seoTitle": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "seoDescription": { "type": "string", "minLength": 10, "maxLength": 240 },
+        "categoryTag": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "altText": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "relatedProductIds": { "type": "array", "description": "Up to 6 linked product IDs" },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "readingTimeMinutes": { "type": "number" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "title", "slug", "excerpt", "sections", "seoTitle", "seoDescription",
+        "categoryTag", "image", "altText", "relatedProductIds", "status",
+        "readingTimeMinutes", "publishedAt", "updatedAt"
+      ]
+    },
+    "ClickEvent": {
+      "title": "ClickEvent",
+      "description": "Verified outbound click log for a product card or product detail view.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productSlug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "store": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sourcePage": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productSlug", "store", "sourcePage", "createdAt"]
+    },
+    "VisitStat": {
+      "title": "VisitStat",
+      "description": "Anonymous page view telemetry event without PII.",
+      "type": "object",
+      "properties": {
+        "pagePath": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "referrerType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pagePath", "referrerType", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Opted-in newsletter subscriber record (PII protected to admins only).",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 80 },
+        "consent": { "type": "boolean" },
+        "source": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "consent", "source", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Contact form submission (PII protected to admins only).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "UserFavorite": {
+      "title": "UserFavorite",
+      "description": "User saved favorite product reference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicit admin allowlist record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Curated home product recommendations and demo catalog items."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Home spaces and organization categories."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "SEO-optimized editorial blog articles."
+    },
+    "/click_events/{eventId}": {
+      "schema": { "$ref": "#/entities/ClickEvent" },
+      "description": "Real outbound click logs linked to existing products."
+    },
+    "/visit_stats/{visitId}": {
+      "schema": { "$ref": "#/entities/VisitStat" },
+      "description": "Anonymous page view telemetry."
+    },
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter opt-in records (admin read only)."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form messages (admin read only)."
+    },
+    "/users/{userId}/favorites/{productId}": {
+      "schema": { "$ref": "#/entities/UserFavorite" },
+      "description": "Per-user saved favorite products."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role documents."
+    }
+  }
+}
